@@ -38,7 +38,7 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-3">
             <button
               onClick={toggle}
-              className="h-9 w-9 rounded-full glass flex items-center justify-center hover:border-cyan-400/50 transition-colors"
+              className="h-9 w-9 rounded-full glass flex items-center justify-center hover:border-orange-400/50 transition-colors"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -88,3 +88,4 @@ export function Navbar() {
     </header>
   );
 }
+

@@ -14,7 +14,7 @@ export function RiskMeter({ score, level, size = 200 }: { score: number; level: 
   const [display, setDisplay] = useState(0);
   const radius = (size - 20) / 2;
   const circumference = 2 * Math.PI * radius;
-  const color = levelColor[level] ?? "#22d3ee";
+  const color = levelColor[level] ?? "#fb923c";
 
   useEffect(() => {
     let raf: number;
@@ -67,3 +67,4 @@ export function severityDotClass(severity: string) {
     severity === "Low" && "bg-low"
   );
 }
+

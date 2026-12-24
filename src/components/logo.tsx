@@ -7,9 +7,9 @@ export function Logo({ className, showText = true }: { className?: string; showT
         <svg viewBox="0 0 40 40" fill="none" className="h-8 w-8">
           <defs>
             <linearGradient id="egGrad" x1="0" y1="0" x2="40" y2="40">
-              <stop offset="0%" stopColor="#3b82f6" />
-              <stop offset="50%" stopColor="#22d3ee" />
-              <stop offset="100%" stopColor="#a855f7" />
+              <stop offset="0%" stopColor="#f97316" />
+              <stop offset="50%" stopColor="#fbbf24" />
+              <stop offset="100%" stopColor="#fb7185" />
             </linearGradient>
           </defs>
           <path
@@ -41,3 +41,4 @@ export function Logo({ className, showText = true }: { className?: string; showT
     </div>
   );
 }
+

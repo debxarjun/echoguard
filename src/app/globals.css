@@ -5,9 +5,9 @@
   --foreground: #e8ecf5;
   --panel: #0b0f1a;
   --panel-border: rgba(255, 255, 255, 0.08);
-  --accent-blue: #3b82f6;
-  --accent-cyan: #22d3ee;
-  --accent-purple: #a855f7;
+  --accent-orange: #f97316;
+  --accent-amber: #fbbf24;
+  --accent-rose: #fb7185;
   --muted: #8a92a6;
   --critical: #f43f5e;
   --high: #fb923c;
@@ -28,9 +28,9 @@
   --color-foreground: var(--foreground);
   --color-panel: var(--panel);
   --color-panel-border: var(--panel-border);
-  --color-accent-blue: var(--accent-blue);
-  --color-accent-cyan: var(--accent-cyan);
-  --color-accent-purple: var(--accent-purple);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-rose: var(--accent-rose);
   --color-muted: var(--muted);
   --color-critical: var(--critical);
   --color-high: var(--high);
@@ -66,7 +66,7 @@ body {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(120deg, rgba(59,130,246,0.6), rgba(34,211,238,0.4), rgba(168,85,247,0.5));
+  background: linear-gradient(120deg, rgba(249,115,22,0.65), rgba(251,191,36,0.42), rgba(251,113,133,0.45));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -75,7 +75,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(90deg, #60a5fa, #22d3ee, #c084fc);
+  background: linear-gradient(90deg, #f97316, #fbbf24, #fb7185);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -108,3 +108,4 @@ body {
   50% { transform: translateY(-10px); }
 }
 .animate-float { animation: float-y 5s ease-in-out infinite; }
+

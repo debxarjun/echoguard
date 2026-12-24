@@ -63,7 +63,7 @@ export default function DashboardPage() {
       <main className="flex-1 min-w-0 grid-bg">
         <header className="lg:hidden sticky top-0 z-30 border-b border-panel-border bg-background/90 backdrop-blur-xl">
           <div className="px-4 py-3 flex items-center justify-between gap-3">
-            <Link href="/" className="font-bold tracking-tight text-cyan-300">EchoGuard</Link>
+            <Link href="/" className="font-bold tracking-tight text-orange-300">EchoGuard</Link>
             <nav aria-label="Dashboard navigation" className="flex items-center gap-3 text-xs text-muted">
               <Link href="/dashboard" className="hover:text-foreground">History</Link>
               <Link href="/analyze" className="hover:text-foreground">Analyze</Link>
@@ -73,7 +73,7 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto px-5 lg:px-8 py-9 sm:py-10">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-cyan-300 mb-2">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-orange-300 mb-2">
                 <FileSearch className="h-3.5 w-3.5" aria-hidden="true" /> Browser-only history
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Your conversation reviews</h1>
@@ -93,9 +93,9 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-7">
             {[
-              { label: "Saved reviews", value: loaded ? history.length.toLocaleString() : "—", icon: FileSearch, tint: "text-cyan-300" },
+              { label: "Saved reviews", value: loaded ? history.length.toLocaleString() : "—", icon: FileSearch, tint: "text-orange-300" },
               { label: "High / critical bands", value: loaded ? history.filter((item) => item.result.riskLevel === "High" || item.result.riskLevel === "Critical").length.toLocaleString() : "—", icon: ShieldAlert, tint: "text-high" },
-              { label: "Average signal score", value: loaded && history.length ? counts.average + "/100" : "—", icon: BarChart3, tint: "text-purple-300" },
+              { label: "Average signal score", value: loaded && history.length ? counts.average + "/100" : "—", icon: BarChart3, tint: "text-amber-300" },
               { label: "Flagged transcript lines", value: loaded ? counts.flaggedLines.toLocaleString() : "—", icon: ShieldCheck, tint: "text-medium" },
             ].map((stat) => (
               <Card key={stat.label} className="p-5">
@@ -113,7 +113,7 @@ export default function DashboardPage() {
             <Card className="p-8 text-sm text-muted">Loading saved reviews…</Card>
           ) : history.length === 0 ? (
             <Card className="p-7 sm:p-10 text-center">
-              <div className="h-12 w-12 rounded-2xl bg-cyan-400/10 text-cyan-300 grid place-items-center mx-auto mb-4">
+              <div className="h-12 w-12 rounded-2xl bg-orange-400/10 text-orange-300 grid place-items-center mx-auto mb-4">
                 <Clock3 className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="text-lg font-semibold">Your local history is empty</h2>
@@ -173,9 +173,9 @@ export default function DashboardPage() {
                 </div>
                 <div className="divide-y divide-[var(--panel-border)]">
                   {history.map((item) => (
-                    <Link key={item.id} href={"/reports/" + item.id} className="flex flex-wrap items-center gap-3 sm:gap-5 px-5 sm:px-6 py-4 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400">
+                    <Link key={item.id} href={"/reports/" + item.id} className="flex flex-wrap items-center gap-3 sm:gap-5 px-5 sm:px-6 py-4 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400">
                       <div className="flex-1 min-w-[180px]">
-                        <p className="font-mono text-sm text-cyan-300">{item.id}</p>
+                        <p className="font-mono text-sm text-orange-300">{item.id}</p>
                         <p className="text-xs text-muted mt-1">{formatDate(item.createdAt)}</p>
                       </div>
                       <span className="text-xs text-muted">{item.result.indicators.length} signal{item.result.indicators.length === 1 ? "" : "s"}</span>

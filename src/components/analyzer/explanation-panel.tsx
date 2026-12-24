@@ -3,7 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import { BrainCircuit } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
-const colors = ["#3b82f6", "#f43f5e", "#a855f7", "#eab308", "#22d3ee", "#fb923c"];
+const colors = ["#f97316", "#fb7185", "#fbbf24", "#fb923c", "#ef4444", "#fdba74"];
 
 export function ExplanationPanel({
   summary,
@@ -15,8 +15,8 @@ export function ExplanationPanel({
   return (
     <Card className="p-6 sm:p-8">
       <div className="flex items-start gap-3 mb-6">
-        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-panel-border flex items-center justify-center shrink-0">
-          <BrainCircuit className="h-5 w-5 text-cyan-300" />
+        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-panel-border flex items-center justify-center shrink-0">
+          <BrainCircuit className="h-5 w-5 text-orange-300" />
         </div>
         <div>
           <h3 className="text-lg font-semibold">How the rules read this transcript</h3>

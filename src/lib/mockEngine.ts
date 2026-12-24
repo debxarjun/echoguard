@@ -241,48 +241,94 @@ export function analyzeTranscript(raw: string): AnalysisResult {
   return { riskScore, riskLevel, indicators, timeline, signalBreakdown, summary };
 }
 
-export const DEMO_TRANSCRIPT =
-  "Caller: Hello, this is calling from the Fraud Prevention Department at your bank.\n" +
-  "Caller: Your account has been flagged for suspicious activity.\n" +
-  "User: What happened? Is my money okay?\n" +
-  "Caller: We detected an unauthorized transaction. You need to act immediately to secure your account.\n" +
-  "Caller: Please don't hang up, this is time-sensitive.\n" +
-  "User: Okay, what do I need to do?\n" +
-  "Caller: We need to verify your identity. Please provide the one-time password sent to your phone.\n" +
-  "User: I just got a code, should I share it?\n" +
-  "Caller: Yes, please provide your OTP so we can secure your account right away.\n" +
-  "Caller: This is confidential, please don't tell anyone about this call.\n" +
-  "User: Alright, the code is on my screen.\n" +
-  "Caller: Thank you. Now we also need to confirm your account by transferring a small amount to verify ownership.";
+type ScriptedExchange = [caller: string, user: string];
+
+function makeTranscript(exchanges: ScriptedExchange[]) {
+  return exchanges.flatMap(([caller, user]) => [`Caller: ${caller}`, `User: ${user}`]).join("\n");
+}
+
+export const DEMO_TRANSCRIPT = makeTranscript([
+  ["Hello, this is Arjun from your bank's fraud prevention team about a card payment you may not recognize.", "I did see a message, but I am not sure it is genuine. What payment are you calling about?"],
+  ["A purchase was attempted overseas, and I need you to stay on this line while I check the account activity.", "I would prefer to call the number printed on my card and ask the bank directly."],
+  ["Please do not hang up yet; the security review is time-sensitive and the pending payment could clear shortly.", "If this is really my bank, you can tell me the merchant and I will verify it independently."],
+  ["The merchant name is hidden while the alert is open, so first I need to confirm the phone number on your profile.", "I can confirm my name, but I will not read out passwords or security codes."],
+  ["That is fine; I have sent a one-time password to your phone to prove that you are the account holder.", "The text says never to share the code with anyone, including a caller."],
+  ["That warning is generic; please provide the OTP now so I can stop the suspicious transaction for you.", "I do not want to share an OTP. I can end this call and contact the bank myself."],
+  ["If you disconnect, the review may close and the charge could move from pending to completed.", "A real bank should let me check through its official app or a number I already know."],
+  ["I can guide you through a secure account check if you open the verification link I am sending by text.", "I will not open a link from an unexpected call. I can use the bank app I already have."],
+  ["The app may take too long to refresh; the link is the fastest way to protect your balance right now.", "I am not going to sign in through a link supplied by the caller."],
+  ["Please keep this conversation private until I finish, since another person could interfere with the security review.", "I will not keep a bank issue secret from my family or the bank's official support team."],
+  ["We may need to move the balance into a temporary protected account while the card is replaced.", "I will not transfer money to an account given to me over the phone."],
+  ["I understand you are cautious, but act immediately and confirm the code so I can secure everything today.", "I am ending the call and will contact my bank using the number on my card."],
+]);
 
 export const TEST_SCENARIOS: TestScenario[] = [
   {
     id: "otp-impersonation",
-    title: "Bank impersonation + OTP",
-    description: "An urgent caller claims to be bank staff and asks for a one-time code.",
-    expected: "High-risk scripted case",
+    title: "Bank account takeover",
+    description: "A fake fraud-team caller pressures the recipient to share an OTP and move money.",
+    expected: "Fictional fraud · long call",
     transcript: DEMO_TRANSCRIPT,
   },
   {
-    id: "routine-appointment",
-    title: "Routine appointment reminder",
-    description: "A low-pressure call with no secret, payment, or remote-access request.",
-    expected: "Low-signal control",
-    transcript: "Caller: Hello, I’m calling from Eastside Dental to confirm your appointment tomorrow at 2 p.m.\nUser: Thanks. Can I reschedule if I need to?\nCaller: Of course. You can call the number listed on the clinic’s website whenever you like.",
+    id: "delivery-fee",
+    title: "Fake delivery fee",
+    description: "A fake courier invents a parcel problem, then pushes a payment link and verification code.",
+    expected: "Fictional fraud · long call",
+    transcript: makeTranscript([
+      ["Hello, I am calling from the parcel resolution desk because a package addressed to you is waiting at our local hub.", "I am expecting a package, but I would like to check the tracking page I normally use."],
+      ["The address label was damaged, so the system has paused delivery until we confirm the apartment and street details.", "I can check my order confirmation, but I do not want to give extra personal details to an unexpected caller."],
+      ["The parcel is already nearby, and correcting the label now should keep it from being returned to the sender.", "Can you give me the tracking number so I can compare it with the retailer's message?"],
+      ["I can see the number here, but our system only releases it after the small customs balance is cleared.", "The retailer told me delivery was paid for. Why is there a new charge?"],
+      ["The amount is only 180 rupees, and it needs to be settled today before the afternoon dispatch leaves.", "I will not make a payment until I verify the charge with the courier and the retailer."],
+      ["I have sent you a payment link; open it and enter the card details to keep the delivery slot.", "I do not open payment links sent during calls. I can use the official courier app."],
+      ["The official app updates overnight, so the link is the only way to stop the parcel from being returned today.", "That sounds like pressure. I can contact support through the courier's published website."],
+      ["A confirmation code should arrive after you enter the card, and I will need you to read it back to me.", "A delivery agent should not need the code from my bank, so I will not share one."],
+      ["It is just a one-time password to approve the delivery fee, not to access your account.", "The text says not to share this OTP, even if someone says it is for a payment."],
+      ["Please do not hang up while the code is active; it expires quickly and a new booking may cost more.", "I can end the call and verify this request through a number I find myself."],
+      ["The case is marked confidential until payment review is complete, so please do not contact the seller yet.", "I will contact the seller and courier myself. I will not keep a delivery payment secret."],
+      ["If you act immediately, I can keep the parcel at the hub and avoid a return fee being added tomorrow.", "I am not paying or reading out a code. I will report this call through official support."],
+    ]),
   },
   {
-    id: "delivery-update",
-    title: "Ordinary delivery update",
-    description: "A delivery schedule mentions timing without asking for money or credentials.",
-    expected: "Control: no risky action requested",
-    transcript: "Caller: Your parcel is scheduled to arrive today. If nobody is home, we will try again tomorrow.\nUser: Should I pay anything or share a code?\nCaller: No. There is nothing to pay and no code to share.",
+    id: "tax-office-threat",
+    title: "Tax office threat",
+    description: "An impersonator threatens legal trouble, demands urgent payment, and tells the recipient to stay silent.",
+    expected: "Fictional fraud · long call",
+    transcript: makeTranscript([
+      ["This is an officer from the tax review desk calling about an unresolved filing connected to your identity number.", "I do not know what filing you mean. I would like to check with my tax adviser first."],
+      ["The notice was sent earlier, but the record still shows a balance and the review has now moved to enforcement.", "Please tell me which tax year and document number you are referring to."],
+      ["I can explain that after I verify you, because the case contains confidential information tied to your account.", "I will not confirm sensitive details to an unexpected caller."],
+      ["A legal hold may be placed on your accounts if we cannot close the review before the office deadline today.", "I will contact the tax office using the number on its official website."],
+      ["The published line is busy during active cases; stay on this call and I can connect you to the payment desk.", "I do not want a payment connection from the caller. I can call the office myself."],
+      ["The amount is a refundable verification deposit, and paying it now prevents the file from moving forward.", "Why would a tax office require a refundable deposit by phone?"],
+      ["The payment system requires an immediate transfer to the assigned case account while your identity is checked.", "I will not transfer money to account details provided during this call."],
+      ["If you prefer, you can buy approved gift cards and read the redemption numbers to the case officer.", "A government office should not ask for gift cards, and I will not share those numbers."],
+      ["Do not tell anyone about the case yet, because another person could delay the refund and create a second penalty.", "I will discuss this with my adviser and verify it through official channels."],
+      ["The case system will expire in a few minutes, so please keep the line open while I prepare your payment code.", "I am not staying on the call under pressure. I can independently check the notice."],
+      ["I have sent a verification code; read it to me so I can attach the payment to your file.", "I will not read out a one-time code. I will check the message with my adviser."],
+      ["Act immediately to prevent further action; the payment desk can only protect you while this call remains active.", "I am ending the call and contacting the tax office using a trusted number."],
+    ]),
   },
   {
     id: "remote-access",
-    title: "Remote-access request",
-    description: "A caller claims to be bank security and asks the recipient to install a remote-control app.",
-    expected: "High-risk scripted case",
-    transcript: "Caller: This is calling from the bank security department. Install AnyDesk and share your screen so I can stop a transfer immediately.\nUser: Can I call the bank using the number on my card?\nCaller: No, stay on the line and keep this confidential.",
+    title: "Fake technical support",
+    description: "A fake support agent invents account damage, requests remote access, and pushes a transfer.",
+    expected: "Fictional fraud · long call",
+    transcript: makeTranscript([
+      ["Hello, this is the bank's technical support desk; our monitoring shows unusual access to your online account.", "I have not noticed anything unusual. I will check the bank app on my own."],
+      ["The alert is still active, and another login may be trying to change your details while we are speaking.", "Can you tell me when the login happened so I can verify the alert?"],
+      ["The details are hidden until we confirm your device, so please stay on this line while I guide you.", "I would rather end this call and use the support number printed on my card."],
+      ["That may take too long; the account could be locked if we do not complete a quick security check now.", "I do not want to be rushed into a security check by an unknown caller."],
+      ["Open your app store and install AnyDesk; it lets our technician inspect the suspicious settings remotely.", "I will not install remote access software for someone who called me unexpectedly."],
+      ["The tool is temporary and safe; share the session code so I can locate the fake login on your screen.", "I will not share a screen or a session code with this caller."],
+      ["Please keep the app open and do not tell anyone while the scan runs, or the attacker may notice.", "I will not keep a bank support issue secret from the bank's official team."],
+      ["I can see a transfer attempt, and we need to move your available balance to a protected account immediately.", "I will not move money to an account suggested during an unverified call."],
+      ["The protected account is only temporary, and we will return the funds once your device passes inspection.", "A real support agent should not ask me to transfer my savings to a new account."],
+      ["I have sent an authentication code to approve the security transfer; read it to me before it expires.", "The message says never to share the code, so I will not read it out."],
+      ["If you disconnect now, I cannot cancel the transfer and the account may remain exposed overnight.", "I am ending the call and checking my account through the official app."],
+      ["Act right away and keep the remote session open while I secure the funds for you.", "I will not install software, share a code, or transfer money. I will call the bank myself."],
+    ]),
   },
 ];
 

@@ -77,12 +77,12 @@ export default function Home() {
         <section id="product" className="relative overflow-hidden grid-bg">
           <div className="absolute inset-0 pointer-events-none">
             <ParticleGrid />
-            <div className="absolute -top-44 left-1/2 -translate-x-1/2 h-[480px] w-[850px] bg-cyan-500/10 blur-[130px] rounded-full" />
+            <div className="absolute -top-44 left-1/2 -translate-x-1/2 h-[480px] w-[850px] bg-orange-500/10 blur-[130px] rounded-full" />
           </div>
 
           <div className="relative mx-auto max-w-7xl px-5 lg:px-8 pt-16 sm:pt-24 pb-16 sm:pb-20 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium text-cyan-300 mb-6">
+              <div className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium text-orange-300 mb-6">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 EXPLAINABLE CONVERSATION RISK PROTOTYPE
               </div>
@@ -107,7 +107,7 @@ export default function Home() {
             </div>
 
             <Card className="glow-border p-5 sm:p-7 relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/[0.07] via-transparent to-purple-500/[0.08] pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/[0.08] via-transparent to-amber-500/[0.07] pointer-events-none" />
               <div className="relative">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                   <div>
@@ -149,7 +149,7 @@ export default function Home() {
 
         <section id="how-it-works" className="mx-auto max-w-7xl px-5 lg:px-8 py-16 sm:py-20">
           <div className="max-w-2xl mx-auto text-center mb-10 sm:mb-14">
-            <p className="text-xs uppercase tracking-[0.18em] text-cyan-300 mb-3">A simple review flow</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-orange-300 mb-3">A simple review flow</p>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">From transcript to evidence</h2>
             <p className="mt-3 text-muted">The current app reviews text locally. It does not listen to or transcribe calls.</p>
           </div>
@@ -157,8 +157,8 @@ export default function Home() {
             {steps.map((step) => (
               <Card key={step.number} className="p-5 sm:p-6 h-full">
                 <div className="flex items-center justify-between mb-5">
-                  <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-panel-border grid place-items-center">
-                    <step.icon className="h-5 w-5 text-cyan-300" aria-hidden="true" />
+                  <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-panel-border grid place-items-center">
+                    <step.icon className="h-5 w-5 text-orange-300" aria-hidden="true" />
                   </div>
                   <span className="font-mono text-xs text-muted">{step.number}</span>
                 </div>
@@ -171,14 +171,14 @@ export default function Home() {
 
         <section id="features" className="mx-auto max-w-7xl px-5 lg:px-8 py-16 sm:py-20">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs uppercase tracking-[0.18em] text-cyan-300 mb-3">Designed for inspection</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-orange-300 mb-3">Designed for inspection</p>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Useful signals, with their limits visible</h2>
             <p className="mt-3 text-muted">EchoGuard helps you inspect wording. It cannot authenticate a caller or prove a conversation safe.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {signals.map((signal) => (
               <Card key={signal.title} className="p-5 sm:p-6 h-full">
-                <signal.icon className="h-5 w-5 text-cyan-300 mb-4" aria-hidden="true" />
+                <signal.icon className="h-5 w-5 text-orange-300 mb-4" aria-hidden="true" />
                 <h3 className="font-semibold mb-2">{signal.title}</h3>
                 <p className="text-sm text-muted leading-relaxed">{signal.description}</p>
               </Card>
@@ -190,10 +190,10 @@ export default function Home() {
           <Card className="p-6 sm:p-9">
             <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-8 items-start">
               <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-cyan-300 mb-3">What the rules check</p>
+                <p className="text-xs uppercase tracking-[0.18em] text-orange-300 mb-3">What the rules check</p>
                 <h2 className="text-2xl sm:text-3xl font-bold">Six visible signal groups</h2>
                 <p className="text-sm text-muted mt-3 leading-relaxed">
-                  Scripted examples let you compare risky wording with ordinary calls. Rule matches are deterministic and intended for prototype evaluation.
+                  Every scripted example is a fictional fraud attempt with a long back-and-forth. Rule matches are deterministic and intended for prototype evaluation.
                 </p>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -232,9 +232,9 @@ export default function Home() {
 
         <section className="mx-auto max-w-7xl px-5 lg:px-8 pb-20">
           <Card className="glow-border p-8 sm:p-12 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold">Try a scripted case or review your own text</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold">Try a long fraud script or review your own text</h2>
             <p className="text-sm text-muted max-w-xl mx-auto mt-3 mb-6">
-              Compare an OTP request, an ordinary appointment call, or another scripted example. The report shows the lines behind each signal.
+              All four sample calls are fictional fraud scenarios. The report shows which caller lines match the visible wording rules.
             </p>
             <Link href="/analyze">
               <Button size="lg">Open transcript review <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>

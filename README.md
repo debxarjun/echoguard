@@ -2,7 +2,7 @@
 
 **Understand the wording. Review the evidence.**
 
-EchoGuard is a browser-only transcript review prototype for exploring how scam and social-engineering warning signals could be explained. Paste a transcript, load one of the scripted evaluation cases, and inspect the caller lines that match each rule.
+EchoGuard is a browser-only transcript review prototype for exploring how scam and social-engineering warning signals could be explained. Paste a transcript or load one of four long, fictional fraud-call scripts, then inspect the caller lines that match each rule.
 
 > **Prototype limits:** EchoGuard uses deterministic phrase rules, not a trained fraud model. It does not record or transcribe calls, verify caller identity, or determine whether a caller is legitimate. A low signal band is not proof that a conversation is safe. Do not use the result as the only basis for a financial or security decision.
 
@@ -15,7 +15,7 @@ EchoGuard is a browser-only transcript review prototype for exploring how scam a
 | Page | What it does |
 |---|---|
 | / | Introduces the transcript-first prototype and its actual limits |
-| /analyze | Reviews pasted text or one of four scripted control cases; shows rule matches and exact evidence lines |
+| /analyze | Opens with a long fictional fraud call ready to review; offers three other fraud scripts and accepts pasted text |
 | /dashboard | Shows reviews saved in the current browser, with local signal counts and risk-band distribution |
 | /reports/[id] | Opens one locally saved report, with evidence, transcript, safety guidance, and JSON export |
 
@@ -28,7 +28,7 @@ EchoGuard is a browser-only transcript review prototype for exploring how scam a
 - Payment or transfer pressure
 - Secrecy and isolation tactics
 
-Rules only score lines labeled as coming from the caller. User lines remain visible as context. The scripted cases include high-risk examples and low-signal controls so the behavior can be compared repeatedly.
+Rules only score lines labeled as coming from the caller. User lines remain visible as context. All four scripted examples are fictional fraud attempts, each with a longer back-and-forth for reviewing how the wording rules behave.
 
 ### Local data
 

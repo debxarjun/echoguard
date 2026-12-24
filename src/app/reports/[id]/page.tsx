@@ -101,7 +101,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-cyan-300 mb-2">Local transcript report</p>
+                  <p className="text-xs uppercase tracking-[0.18em] text-orange-300 mb-2">Local transcript report</p>
                   <h1 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight">{record.id}</h1>
                   <p className="text-sm text-muted mt-1">Saved {formatDate(record.createdAt)} · stored in this browser</p>
                 </div>
@@ -150,7 +150,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
                 <ul className="space-y-3">
                   {recommendedActions.map((action) => (
                     <li key={action} className="flex items-start gap-3 text-sm text-muted">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-cyan-300 shrink-0" />
+                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-orange-300 shrink-0" />
                       {action}
                     </li>
                   ))}

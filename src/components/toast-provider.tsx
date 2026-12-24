@@ -16,7 +16,7 @@ export const useToast = () => useContext(ToastContext);
 const icons = { success: CheckCircle2, info: Info, warning: AlertTriangle };
 const colors = {
   success: "text-low border-low/30",
-  info: "text-accent-cyan border-accent-cyan/30",
+  info: "text-accent-orange border-accent-orange/30",
   warning: "text-high border-high/30",
 };
 
@@ -60,3 +60,4 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     </ToastContext.Provider>
   );
 }
+

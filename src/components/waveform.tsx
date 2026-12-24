@@ -13,7 +13,7 @@ export function Waveform({ bars = 40, active = true, className }: { bars?: numbe
       {heights.map((h, i) => (
         <div key={i} className="w-[3px] flex items-end" style={{ height: `${h}%` }}>
           <motion.div
-            className="w-[3px] h-full rounded-full bg-gradient-to-t from-blue-500 via-cyan-400 to-purple-400"
+            className="w-[3px] h-full rounded-full bg-gradient-to-t from-orange-500 via-amber-400 to-rose-400"
             animate={
               active
                 ? { scaleY: [0.4, 1, 0.3, 0.9, 0.5], opacity: [0.6, 1, 0.7, 1, 0.6] }
@@ -32,3 +32,4 @@ export function Waveform({ bars = 40, active = true, className }: { bars?: numbe
     </div>
   );
 }
+

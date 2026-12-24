@@ -9,11 +9,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-gradient-to-r from-blue-500 via-cyan-400 to-purple-500 text-white shadow-[0_0_20px_rgba(59,130,246,0.35)] hover:shadow-[0_0_32px_rgba(34,211,238,0.55)] hover:-translate-y-0.5",
+          "bg-gradient-to-r from-orange-500 via-amber-400 to-orange-300 text-stone-950 shadow-[0_0_20px_rgba(249,115,22,0.25)] hover:shadow-[0_0_32px_rgba(251,191,36,0.4)] hover:-translate-y-0.5",
         secondary:
-          "glass text-foreground hover:border-cyan-400/50 hover:-translate-y-0.5",
+          "glass text-foreground hover:border-orange-400/50 hover:-translate-y-0.5",
         ghost: "hover:bg-white/5 text-foreground",
-        outline: "border border-panel-border text-foreground hover:border-cyan-400/60 hover:-translate-y-0.5",
+        outline: "border border-panel-border text-foreground hover:border-orange-400/60 hover:-translate-y-0.5",
       },
       size: {
         sm: "h-9 px-4 text-xs",
@@ -37,3 +37,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = "Button";
 
 export { Button, buttonVariants };
+

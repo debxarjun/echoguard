@@ -13,14 +13,14 @@ import { IndicatorList } from "@/components/analyzer/indicator-list";
 import { ConversationTimeline } from "@/components/analyzer/conversation-timeline";
 import { ExplanationPanel } from "@/components/analyzer/explanation-panel";
 import { useToast } from "@/components/toast-provider";
-import { analyzeTranscript, TEST_SCENARIOS, type AnalysisResult } from "@/lib/mockEngine";
+import { analyzeTranscript, DEMO_TRANSCRIPT, TEST_SCENARIOS, type AnalysisResult } from "@/lib/mockEngine";
 import { saveAnalysis } from "@/lib/analysis-history";
 
 export default function AnalyzePage() {
-  const [transcript, setTranscript] = useState("");
+  const [transcript, setTranscript] = useState(DEMO_TRANSCRIPT);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
-  const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
+  const [selectedScenario, setSelectedScenario] = useState<string | null>("otp-impersonation");
   const [saveLocally, setSaveLocally] = useState(false);
   const { toast } = useToast();
 
@@ -100,12 +100,12 @@ export default function AnalyzePage() {
       <main className="flex-1 grid-bg">
         <div className="mx-auto max-w-6xl px-5 lg:px-8 py-12 sm:py-14">
           <div className="mb-9 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium text-cyan-300 mb-4">
+            <div className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium text-orange-300 mb-4">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> LOCAL TRANSCRIPT REVIEW
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Review the signals in a conversation</h1>
             <p className="mt-3 text-muted max-w-2xl">
-              Paste a transcript or try a scripted control case. EchoGuard checks caller wording against visible rules and shows the exact lines that matched.
+              A long fictional fraud call is ready to review as soon as you arrive. Choose another scripted fraud attempt or paste your own transcript.
             </p>
           </div>
 
@@ -123,8 +123,8 @@ export default function AnalyzePage() {
 
                   <div className="mb-5">
                     <div className="flex items-center gap-2 mb-3">
-                      <BookOpen className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-                      <h3 className="text-sm font-semibold">Scripted evaluation cases</h3>
+                      <BookOpen className="h-4 w-4 text-orange-300" aria-hidden="true" />
+                      <h3 className="text-sm font-semibold">Long scripted fraud calls</h3>
                     </div>
                     <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
                       {TEST_SCENARIOS.map((scenario) => (
@@ -133,14 +133,14 @@ export default function AnalyzePage() {
                           type="button"
                           onClick={() => loadScenario(scenario.id)}
                           aria-pressed={selectedScenario === scenario.id}
-                          className={"rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 " +
+                          className={"rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 " +
                             (selectedScenario === scenario.id
-                              ? "border-cyan-400/50 bg-cyan-400/10"
+                              ? "border-orange-400/50 bg-orange-400/10"
                               : "border-panel-border bg-white/[0.02] hover:bg-white/[0.05]")}
                         >
                           <span className="text-sm font-semibold block">{scenario.title}</span>
                           <span className="text-xs text-muted mt-1.5 block leading-relaxed">{scenario.description}</span>
-                          <span className="text-[10px] uppercase tracking-wider text-cyan-300 mt-3 block">{scenario.expected}</span>
+                          <span className="text-[10px] uppercase tracking-wider text-orange-300 mt-3 block">{scenario.expected}</span>
                         </button>
                       ))}
                     </div>
@@ -156,7 +156,7 @@ export default function AnalyzePage() {
                     }}
                     placeholder={"Caller: Your bank account has been flagged. Please provide your OTP now.\nUser: I will call my bank using the number on my card."}
                     rows={11}
-                    className="w-full rounded-2xl bg-white/[0.03] border border-panel-border p-4 text-sm leading-relaxed placeholder:text-muted/60 focus:outline-none focus:border-cyan-400/50 resize-y font-mono"
+                    className="w-full rounded-2xl bg-white/[0.03] border border-panel-border p-4 text-sm leading-relaxed placeholder:text-muted/60 focus:outline-none focus:border-orange-400/50 resize-y font-mono"
                   />
                   <div className="flex items-center justify-between gap-3 mt-2 text-xs text-muted">
                     <span>Caller lines are checked. User and unlabeled lines stay visible for context without being scored.</span>
@@ -184,7 +184,7 @@ export default function AnalyzePage() {
                       type="checkbox"
                       checked={saveLocally}
                       onChange={(event) => setSaveLocally(event.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-cyan-400"
+                      className="mt-0.5 h-4 w-4 accent-orange-400"
                     />
                     <span>
                       <span className="font-medium block">Save this review in this browser</span>

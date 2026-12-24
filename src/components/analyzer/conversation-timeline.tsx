@@ -33,8 +33,8 @@ export function ConversationTimeline({ segments }: { segments: TimelineSegment[]
             >
               <div className="flex flex-col items-center shrink-0 w-14">
                 <span className="text-[11px] font-mono text-muted">{seg.time}</span>
-                <div className={cn("mt-1.5 h-7 w-7 rounded-full flex items-center justify-center", isCaller ? "bg-purple-500/15" : "bg-blue-500/15")}>
-                  {isCaller ? <Headphones className="h-3.5 w-3.5 text-purple-300" /> : <User2 className="h-3.5 w-3.5 text-blue-300" />}
+                <div className={cn("mt-1.5 h-7 w-7 rounded-full flex items-center justify-center", isCaller ? "bg-orange-500/15" : "bg-stone-500/15")}>
+                  {isCaller ? <Headphones className="h-3.5 w-3.5 text-orange-300" /> : <User2 className="h-3.5 w-3.5 text-stone-300" />}
                 </div>
               </div>
               <div className="flex-1 min-w-0">
@@ -53,7 +53,7 @@ export function ConversationTimeline({ segments }: { segments: TimelineSegment[]
             <AnimatePresence>
               {isActive && seg.flagged && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                  <Card className="mt-1.5 ml-14 p-4 border-cyan-400/20">
+                  <Card className="mt-1.5 ml-14 p-4 border-orange-400/20">
                     <div className="flex items-center gap-2 mb-2">
                       <Badge severity={seg.severity}>{seg.severity}</Badge>
                       <span className="text-xs text-muted">Why this was flagged</span>

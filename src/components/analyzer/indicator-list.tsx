@@ -32,7 +32,7 @@ export function IndicatorList({ indicators }: { indicators: Indicator[] }) {
                 aria-expanded={isOpen}
               >
                 <div className="h-10 w-10 rounded-xl bg-white/5 border border-panel-border flex items-center justify-center shrink-0">
-                  <IndicatorIcon icon={ind.icon} className="h-4.5 w-4.5 text-cyan-300" />
+                  <IndicatorIcon icon={ind.icon} className="h-4.5 w-4.5 text-orange-300" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium">{ind.name}</p>
@@ -57,7 +57,7 @@ export function IndicatorList({ indicators }: { indicators: Indicator[] }) {
                             initial={{ width: 0 }}
                             animate={{ width: `${weightWidth}%` }}
                             transition={{ duration: 0.8 }}
-                            className="h-full rounded-full bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-400"
+                            className="h-full rounded-full bg-gradient-to-r from-orange-400 via-amber-400 to-rose-400"
                           />
                         </div>
                         <span className="text-xs text-muted tabular-nums">Weight {ind.score}</span>
@@ -68,7 +68,7 @@ export function IndicatorList({ indicators }: { indicators: Indicator[] }) {
                           <ul className="space-y-2">
                             {ind.evidence.map((line, index) => (
                               <li key={line.time + line.speaker + index} className="rounded-xl border border-panel-border bg-white/[0.025] p-3">
-                                <p className="text-[11px] text-cyan-300 mb-1">{line.time} · {line.speaker}</p>
+                                <p className="text-[11px] text-orange-300 mb-1">{line.time} · {line.speaker}</p>
                                 <p className="text-sm text-foreground">“{line.text}”</p>
                               </li>
                             ))}
