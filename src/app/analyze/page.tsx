@@ -225,7 +225,10 @@ export default function AnalyzePage() {
                         )}
                       </div>
                     </div>
-                    <RiskMeter score={result.riskScore} level={result.riskLevel} />
+                    <div className="text-center">
+                      <RiskMeter score={result.riskScore} level={result.riskLevel} />
+                      <p className="-mt-2 text-[11px] text-muted">Wording score · not a probability</p>
+                    </div>
                   </div>
                   <div className="mt-7 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
                     <ShieldCheck className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />

@@ -122,7 +122,10 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
                     <Badge severity={record.result.riskLevel}>{record.result.riskLevel} · {record.result.riskScore}/100</Badge>
                     <p className="text-sm text-muted mt-4 max-w-xl leading-relaxed">{record.result.summary}</p>
                   </div>
-                  <RiskMeter score={record.result.riskScore} level={record.result.riskLevel} />
+                  <div className="text-center">
+                    <RiskMeter score={record.result.riskScore} level={record.result.riskLevel} />
+                    <p className="-mt-2 text-[11px] text-muted">Wording score · not a probability</p>
+                  </div>
                 </div>
                 <div className="mt-7 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
                   <ShieldAlert className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />

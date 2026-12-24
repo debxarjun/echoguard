@@ -167,6 +167,7 @@ function ruleMatches(rule: Rule, speaker: Speaker, text: string) {
 export function analyzeTranscript(raw: string): AnalysisResult {
   const segments = parseTranscript(raw);
   const matchedIds = new Set<string>();
+  const occurrenceCounts = new Map<string, number>();
   let cursor = 4;
 
   const timeline: TimelineSegment[] = segments.map((segment) => {
@@ -179,7 +180,10 @@ export function analyzeTranscript(raw: string): AnalysisResult {
         reason: rule.explanation,
       }));
 
-    matches.forEach((match) => matchedIds.add(match.indicatorId));
+    matches.forEach((match) => {
+      matchedIds.add(match.indicatorId);
+      occurrenceCounts.set(match.indicatorId, (occurrenceCounts.get(match.indicatorId) ?? 0) + 1);
+    });
     const first = matches[0];
     const result: TimelineSegment = {
       time: secondsToStamp(cursor),
@@ -227,8 +231,18 @@ export function analyzeTranscript(raw: string): AnalysisResult {
     };
   }
 
-  const totalWeight = matchedRules.reduce((total, rule) => total + rule.weight, 0);
-  const riskScore = Math.min(98, Math.round(28 + totalWeight * 1.4));
+  // Combine independent signal families smoothly. Repeated caller lines add
+  // weight, but each repeat contributes less so long scripts do not hit a
+  // ceiling just because they repeat one tactic. This is a wording score,
+  // not a probability that the call is fraudulent.
+  const signalPressure = matchedRules.reduce((total, rule) => {
+    const occurrences = occurrenceCounts.get(rule.id) ?? 0;
+    const repeatFactor = 1 + Math.min(Math.max(occurrences - 1, 0), 5) * 0.12;
+    return total + rule.weight * repeatFactor;
+  }, 0);
+  const riskScore = matchedRules.length
+    ? Math.min(94, Math.round(8 + 87 * (1 - Math.exp(-signalPressure / 48))))
+    : 8;
   const riskLevel = scoreToRiskLevel(riskScore);
   const flaggedLines = timeline.filter((segment) => segment.flagged).length;
   const signalNames = indicators.slice(0, 3).map((indicator) => indicator.name.toLowerCase());

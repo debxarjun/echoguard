@@ -30,6 +30,8 @@ EchoGuard is a browser-only transcript review prototype for exploring how scam a
 
 Rules only score lines labeled as coming from the caller. User lines remain visible as context. All four scripted examples are fictional fraud attempts, each with a longer back-and-forth for reviewing how the wording rules behave.
 
+The 0–100 wording score combines matched signal types and repeated caller lines with diminishing returns. It is a prototype review aid, not a calibrated probability of fraud.
+
 ### Local data
 
 Analysis runs in the browser and needs no API key. Only reviews you opt into saving use browser local storage on the current device and browser. They are not sent to a server or automatically available on another device. Download a JSON report to keep a portable copy.
