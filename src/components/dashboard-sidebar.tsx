@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ScanSearch, MessagesSquare, FileWarning, BarChart3, Settings, Sun, Moon } from "lucide-react";
+import { LayoutDashboard, ScanSearch, MessagesSquare, BarChart3, Sun, Moon } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/utils";
 import { useTheme } from "./theme-provider";
@@ -9,10 +9,8 @@ import { useTheme } from "./theme-provider";
 const items = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/analyze", label: "Analyze", icon: ScanSearch },
-  { href: "/dashboard", label: "Conversations", icon: MessagesSquare },
-  { href: "/reports/EC-1042", label: "Risk Reports", icon: FileWarning },
-  { href: "/dashboard", label: "Analytics", icon: BarChart3 },
-  { href: "/dashboard", label: "Settings", icon: Settings },
+  { href: "/dashboard#recent", label: "Local history", icon: MessagesSquare },
+  { href: "/dashboard#signals", label: "Signal breakdown", icon: BarChart3 },
 ];
 
 export function DashboardSidebar() {
@@ -41,10 +39,11 @@ export function DashboardSidebar() {
           );
         })}
       </nav>
-      <button onClick={toggle} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted hover:text-foreground hover:bg-white/[0.03]">
+      <button onClick={toggle} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted hover:text-foreground hover:bg-white/[0.03]">
         {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         {theme === "dark" ? "Light mode" : "Dark mode"}
       </button>
     </aside>
   );
 }
+

@@ -22,12 +22,14 @@ export function IndicatorList({ indicators }: { indicators: Indicator[] }) {
     <div className="space-y-3">
       {indicators.map((ind, i) => {
         const isOpen = open === ind.id;
+        const weightWidth = Math.round((ind.score / 30) * 100);
         return (
           <motion.div key={ind.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
             <Card className="overflow-hidden">
               <button
                 onClick={() => setOpen(isOpen ? null : ind.id)}
                 className="w-full flex items-center gap-4 p-5 text-left"
+                aria-expanded={isOpen}
               >
                 <div className="h-10 w-10 rounded-xl bg-white/5 border border-panel-border flex items-center justify-center shrink-0">
                   <IndicatorIcon icon={ind.icon} className="h-4.5 w-4.5 text-cyan-300" />
@@ -53,13 +55,26 @@ export function IndicatorList({ indicators }: { indicators: Indicator[] }) {
                         <div className="h-1.5 flex-1 rounded-full bg-white/5 overflow-hidden">
                           <motion.div
                             initial={{ width: 0 }}
-                            animate={{ width: `${ind.score}%` }}
+                            animate={{ width: `${weightWidth}%` }}
                             transition={{ duration: 0.8 }}
                             className="h-full rounded-full bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-400"
                           />
                         </div>
-                        <span className="text-xs text-muted tabular-nums">{ind.score}%</span>
+                        <span className="text-xs text-muted tabular-nums">Weight {ind.score}</span>
                       </div>
+                      {ind.evidence?.length > 0 && (
+                        <div className="mt-5">
+                          <p className="text-xs uppercase tracking-wider text-muted mb-2">Matched transcript lines</p>
+                          <ul className="space-y-2">
+                            {ind.evidence.map((line, index) => (
+                              <li key={line.time + line.speaker + index} className="rounded-xl border border-panel-border bg-white/[0.025] p-3">
+                                <p className="text-[11px] text-cyan-300 mb-1">{line.time} · {line.speaker}</p>
+                                <p className="text-sm text-foreground">“{line.text}”</p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 )}
@@ -71,3 +86,4 @@ export function IndicatorList({ indicators }: { indicators: Indicator[] }) {
     </div>
   );
 }
+

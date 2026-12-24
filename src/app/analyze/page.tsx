@@ -1,224 +1,273 @@
 "use client";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FileText, Mic, Sparkles, Loader2, PlayCircle, AlertTriangle, Download, Share2 } from "lucide-react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertTriangle, ArrowRight, BookOpen, Download, RotateCcw, Share2, ShieldCheck, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Waveform } from "@/components/waveform";
+import { Badge } from "@/components/ui/badge";
 import { RiskMeter } from "@/components/risk-meter";
 import { IndicatorList } from "@/components/analyzer/indicator-list";
 import { ConversationTimeline } from "@/components/analyzer/conversation-timeline";
 import { ExplanationPanel } from "@/components/analyzer/explanation-panel";
 import { useToast } from "@/components/toast-provider";
-import { analyzeTranscript, DEMO_TRANSCRIPT, type AnalysisResult } from "@/lib/mockEngine";
-import { cn } from "@/lib/utils";
-
-type Stage = "input" | "analyzing" | "results";
-type InputMode = "transcript" | "audio" | "demo";
-
-const stageLines = [
-  "Transcribing audio segments...",
-  "Parsing conversational structure...",
-  "Scanning behavioral indicators...",
-  "Cross-referencing linguistic patterns...",
-  "Calculating explainable risk score...",
-];
+import { analyzeTranscript, TEST_SCENARIOS, type AnalysisResult } from "@/lib/mockEngine";
+import { saveAnalysis } from "@/lib/analysis-history";
 
 export default function AnalyzePage() {
-  const [stage, setStage] = useState<Stage>("input");
-  const [mode, setMode] = useState<InputMode>("transcript");
   const [transcript, setTranscript] = useState("");
-  const [progress, setProgress] = useState(0);
-  const [lineIdx, setLineIdx] = useState(0);
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
+  const [saveLocally, setSaveLocally] = useState(false);
   const { toast } = useToast();
+
+  const loadScenario = (id: string) => {
+    const scenario = TEST_SCENARIOS.find((item) => item.id === id);
+    if (!scenario) return;
+    setTranscript(scenario.transcript);
+    setSelectedScenario(scenario.id);
+    setResult(null);
+    setSavedId(null);
+  };
 
   const runAnalysis = () => {
     if (!transcript.trim()) {
-      toast("Please paste a transcript or load the demo conversation first.", "warning");
+      toast("Paste a transcript or load a scripted scenario first.", "warning");
       return;
     }
-    setStage("analyzing");
-    setProgress(0);
-    setLineIdx(0);
-
-    const totalDuration = 2600;
-    const start = performance.now();
-    const tick = (t: number) => {
-      const p = Math.min(100, ((t - start) / totalDuration) * 100);
-      setProgress(p);
-      setLineIdx(Math.min(stageLines.length - 1, Math.floor((p / 100) * stageLines.length)));
-      if (p < 100) requestAnimationFrame(tick);
-      else {
-        const r = analyzeTranscript(transcript);
-        setResult(r);
-        setStage("results");
-        toast("Analysis complete — explainable risk report ready.", "success");
-      }
-    };
-    requestAnimationFrame(tick);
-  };
-
-  const loadDemo = () => {
-    setTranscript(DEMO_TRANSCRIPT);
-    setMode("demo");
-    toast("Demo conversation loaded.", "info");
+    const nextResult = analyzeTranscript(transcript.trim());
+    const record = saveLocally ? saveAnalysis(transcript.trim(), nextResult) : null;
+    setResult(nextResult);
+    setSavedId(record?.id ?? null);
+    toast("Local signal review is ready.", "success");
   };
 
   const reset = () => {
-    setStage("input");
     setResult(null);
+    setSavedId(null);
+  };
+
+  const exportReport = () => {
+    if (!result) return;
+    const payload = {
+      product: "EchoGuard",
+      prototypeNote: "Rule-based transcript review; not a fraud verdict.",
+      id: savedId,
+      createdAt: new Date().toISOString(),
+      transcript,
+      result,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = (savedId || "echoguard-analysis") + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Analysis JSON downloaded.", "success");
+  };
+
+  const shareReport = async () => {
+    if (!result) return;
+    const message = [
+      "EchoGuard transcript review",
+      "Risk band: " + result.riskLevel + " (" + result.riskScore + "/100)",
+      result.summary,
+      "Signals: " + (result.indicators.map((item) => item.name).join(", ") || "None matched"),
+      "Prototype note: wording signals only; not a fraud verdict.",
+    ].join("\n");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "EchoGuard transcript review", text: message });
+        toast("Share sheet opened.", "success");
+      } else {
+        await navigator.clipboard.writeText(message);
+        toast("Review summary copied.", "success");
+      }
+    } catch {
+      toast("Sharing was cancelled or unavailable.", "info");
+    }
   };
 
   return (
     <>
       <Navbar />
       <main className="flex-1 grid-bg">
-        <div className="mx-auto max-w-6xl px-5 lg:px-8 py-14">
-          <div className="mb-10 text-center">
+        <div className="mx-auto max-w-6xl px-5 lg:px-8 py-12 sm:py-14">
+          <div className="mb-9 max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium text-cyan-300 mb-4">
-              <Sparkles className="h-3.5 w-3.5" /> CONVERSATION ANALYZER
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> LOCAL TRANSCRIPT REVIEW
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Analyze a conversation</h1>
-            <p className="mt-3 text-muted max-w-xl mx-auto">
-              Paste a transcript or load a demo conversation to see EchoGuard&apos;s explainable analysis pipeline in action.
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Review the signals in a conversation</h1>
+            <p className="mt-3 text-muted max-w-2xl">
+              Paste a transcript or try a scripted control case. EchoGuard checks caller wording against visible rules and shows the exact lines that matched.
             </p>
           </div>
 
           <AnimatePresence mode="wait">
-            {stage === "input" && (
-              <motion.div key="input" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <Card className="p-6 sm:p-8">
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {(
-                      [
-                        { id: "audio", label: "Upload Audio", icon: Mic },
-                        { id: "transcript", label: "Paste Transcript", icon: FileText },
-                        { id: "demo", label: "Demo Conversation", icon: PlayCircle },
-                      ] as const
-                    ).map((t) => (
-                      <button
-                        key={t.id}
-                        onClick={() => (t.id === "demo" ? loadDemo() : setMode(t.id))}
-                        className={cn(
-                          "flex items-center gap-2 rounded-full px-4 py-2 text-sm border transition-colors",
-                          mode === t.id ? "border-cyan-400/50 bg-cyan-400/10 text-foreground" : "border-panel-border text-muted hover:text-foreground"
-                        )}
-                      >
-                        <t.icon className="h-3.5 w-3.5" /> {t.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {mode === "audio" ? (
-                    <div className="rounded-2xl border border-dashed border-panel-border p-12 text-center">
-                      <Mic className="h-8 w-8 text-muted mx-auto mb-3" />
-                      <p className="text-sm text-muted mb-1">Audio upload is simulated in this prototype.</p>
-                      <p className="text-xs text-muted/70 mb-4">Switch to &quot;Paste Transcript&quot; or try the demo conversation instead.</p>
-                      <Button variant="secondary" size="sm" onClick={loadDemo}>Use Demo Conversation</Button>
+            {!result ? (
+              <motion.div key="input" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+                <Card className="p-5 sm:p-8">
+                  <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+                    <div>
+                      <h2 className="text-lg font-semibold">Start with a transcript</h2>
+                      <p className="text-sm text-muted mt-1">Use lines such as “Caller: …” and “User: …” to separate speakers.</p>
                     </div>
-                  ) : (
-                    <textarea
-                      value={transcript}
-                      onChange={(e) => setTranscript(e.target.value)}
-                      placeholder={`Paste a conversation transcript here...\n\nCaller: Your bank account has been flagged for suspicious activity.\nUser: What happened?\nCaller: We need to verify your account immediately.\nCaller: Please provide your OTP so we can secure your account.`}
-                      rows={10}
-                      className="w-full rounded-2xl bg-white/[0.03] border border-panel-border p-4 text-sm leading-relaxed placeholder:text-muted/60 focus:outline-none focus:border-cyan-400/50 resize-none font-mono"
-                    />
-                  )}
+                    <Badge>Runs in this browser</Badge>
+                  </div>
 
-                  <div className="flex flex-wrap gap-3 mt-6">
-                    <Button onClick={runAnalysis} size="lg">
-                      <Sparkles className="h-4 w-4" /> Analyze Conversation
+                  <div className="mb-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <BookOpen className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+                      <h3 className="text-sm font-semibold">Scripted evaluation cases</h3>
+                    </div>
+                    <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                      {TEST_SCENARIOS.map((scenario) => (
+                        <button
+                          key={scenario.id}
+                          type="button"
+                          onClick={() => loadScenario(scenario.id)}
+                          aria-pressed={selectedScenario === scenario.id}
+                          className={"rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 " +
+                            (selectedScenario === scenario.id
+                              ? "border-cyan-400/50 bg-cyan-400/10"
+                              : "border-panel-border bg-white/[0.02] hover:bg-white/[0.05]")}
+                        >
+                          <span className="text-sm font-semibold block">{scenario.title}</span>
+                          <span className="text-xs text-muted mt-1.5 block leading-relaxed">{scenario.description}</span>
+                          <span className="text-[10px] uppercase tracking-wider text-cyan-300 mt-3 block">{scenario.expected}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <label htmlFor="conversation-transcript" className="block text-sm font-semibold mb-2">Conversation transcript</label>
+                  <textarea
+                    id="conversation-transcript"
+                    value={transcript}
+                    onChange={(event) => {
+                      setTranscript(event.target.value);
+                      setSelectedScenario(null);
+                    }}
+                    placeholder={"Caller: Your bank account has been flagged. Please provide your OTP now.\nUser: I will call my bank using the number on my card."}
+                    rows={11}
+                    className="w-full rounded-2xl bg-white/[0.03] border border-panel-border p-4 text-sm leading-relaxed placeholder:text-muted/60 focus:outline-none focus:border-cyan-400/50 resize-y font-mono"
+                  />
+                  <div className="flex items-center justify-between gap-3 mt-2 text-xs text-muted">
+                    <span>Caller lines are checked. User and unlabeled lines stay visible for context without being scored.</span>
+                    <span className="tabular-nums">{transcript.length.toLocaleString()} characters</span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 mt-6">
+                    <Button onClick={runAnalysis} size="lg" disabled={!transcript.trim()}>
+                      <Sparkles className="h-4 w-4" aria-hidden="true" /> Review transcript
                     </Button>
-                    <Button variant="secondary" size="lg" onClick={loadDemo}>Load Demo</Button>
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      onClick={() => {
+                        setTranscript("");
+                        setSelectedScenario(null);
+                      }}
+                      disabled={!transcript}
+                    >
+                      Clear text
+                    </Button>
                   </div>
-                </Card>
-              </motion.div>
-            )}
-
-            {stage === "analyzing" && (
-              <motion.div key="analyzing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <Card className="glow-border p-12 flex flex-col items-center text-center">
-                  <Waveform bars={56} className="mb-8" />
-                  <div className="flex items-center gap-2 text-sm font-medium mb-4">
-                    <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
-                    <AnimatePresence mode="wait">
-                      <motion.span key={lineIdx} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-                        {stageLines[lineIdx]}
-                      </motion.span>
-                    </AnimatePresence>
-                  </div>
-                  <div className="w-full max-w-sm h-1.5 rounded-full bg-white/5 overflow-hidden">
-                    <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-purple-500"
-                      style={{ width: `${progress}%` }}
+                  <label className="mt-5 flex items-start gap-3 rounded-xl border border-panel-border bg-white/[0.02] p-4 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={saveLocally}
+                      onChange={(event) => setSaveLocally(event.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-cyan-400"
                     />
-                  </div>
-                  <p className="text-xs text-muted mt-3 tabular-nums">{Math.round(progress)}%</p>
+                    <span>
+                      <span className="font-medium block">Save this review in this browser</span>
+                      <span className="text-xs text-muted mt-1 block">Off by default. Transcripts may contain personal details; use this only on a device you trust.</span>
+                    </span>
+                  </label>
                 </Card>
-              </motion.div>
-            )}
 
-            {stage === "results" && result && (
-              <motion.div key="results" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
-                {/* Top risk card */}
-                <Card className="glow-border p-6 sm:p-10">
-                  <div className="flex flex-col sm:flex-row items-center gap-8 justify-between">
-                    <div className="text-center sm:text-left">
-                      <p className="text-xs text-muted mb-2">Overall Assessment</p>
-                      <h2 className={cn(
-                        "text-3xl sm:text-4xl font-bold tracking-tight",
-                        result.riskLevel === "Critical" && "text-critical",
-                        result.riskLevel === "High" && "text-high",
-                        result.riskLevel === "Medium" && "text-medium",
-                        result.riskLevel === "Low" && "text-low",
-                      )}>
-                        {result.riskLevel.toUpperCase()} RISK
-                      </h2>
-                      <p className="text-sm text-muted mt-3 max-w-sm">{result.summary}</p>
-                      <div className="flex gap-3 mt-6 justify-center sm:justify-start">
-                        <Button variant="secondary" size="sm" onClick={reset}>Analyze Another</Button>
+                <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-muted">
+                  <AlertTriangle className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
+                  <p>
+                    This is a deterministic prototype, not a trained fraud detector. It only checks the transcript text; it cannot verify who called, hear tone, or prove a call is safe.
+                  </p>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div key="results" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
+                <Card className="glow-border p-6 sm:p-9">
+                  <div className="flex flex-col md:flex-row items-center gap-8 justify-between">
+                    <div className="text-center md:text-left max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-2 justify-center md:justify-start mb-3">
+                        <Badge severity={result.riskLevel}>{result.riskLevel} signal band</Badge>
+                        {savedId && <span className="text-xs text-muted font-mono">{savedId}</span>}
+                      </div>
+                      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Review the evidence</h2>
+                      <p className="text-sm text-muted mt-3 leading-relaxed">{result.summary}</p>
+                      <div className="flex flex-wrap gap-3 mt-6 justify-center md:justify-start">
+                        <Button variant="secondary" size="sm" onClick={reset}>
+                          <RotateCcw className="h-4 w-4" aria-hidden="true" /> Edit transcript
+                        </Button>
+                        <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl border border-panel-border px-4 py-2 text-sm hover:bg-white/5">
+                          Local history <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                        {savedId && (
+                          <Link href={"/reports/" + savedId} className="inline-flex items-center gap-2 rounded-xl border border-panel-border px-4 py-2 text-sm hover:bg-white/5">
+                            Open saved report <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </Link>
+                        )}
                       </div>
                     </div>
                     <RiskMeter score={result.riskScore} level={result.riskLevel} />
                   </div>
-
-                  <div className="mt-8 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
-                    <AlertTriangle className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
+                  <div className="mt-7 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
+                    <ShieldCheck className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
                     <p className="text-xs text-muted leading-relaxed">
-                      Demo analysis — results are informational and should not be treated as definitive fraud detection.
+                      A low band means these configured phrases were not found. It does not authenticate the caller or guarantee the conversation is legitimate.
                     </p>
                   </div>
                 </Card>
 
-                {/* Indicators */}
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Detected indicators</h3>
+                <section aria-labelledby="signals-heading">
+                  <h3 id="signals-heading" className="text-xl font-semibold mb-4">Signals and matched lines</h3>
                   <IndicatorList indicators={result.indicators} />
-                </div>
+                </section>
 
-                {/* Timeline */}
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Conversation timeline</h3>
-                  <Card className="p-4 sm:p-6">
+                <section aria-labelledby="timeline-heading">
+                  <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
+                    <h3 id="timeline-heading" className="text-xl font-semibold">Transcript review</h3>
+                    <p className="text-xs text-muted">Timeline positions are estimates from text length, not call timestamps.</p>
+                  </div>
+                  <Card className="p-3 sm:p-5">
                     <ConversationTimeline segments={result.timeline} />
                   </Card>
-                </div>
+                </section>
 
-                {/* Explanation */}
                 <ExplanationPanel summary={result.summary} breakdown={result.signalBreakdown} />
 
-                <div className="flex flex-wrap gap-3 justify-center pt-4">
-                  <Button variant="outline" onClick={() => toast("Report export simulated for this prototype.", "info")}>
-                    <Download className="h-4 w-4" /> Export Report
-                  </Button>
-                  <Button variant="outline" onClick={() => toast("Share link copied (simulated).", "info")}>
-                    <Share2 className="h-4 w-4" /> Share Report
-                  </Button>
-                </div>
+                <Card className="p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <h3 className="font-semibold">Keep or share this review</h3>
+                      <p className="text-xs text-muted mt-1">{savedId ? "Saved only in this browser. Sharing exports the summary text." : "Not saved. Download or share a summary if you want to keep it."}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" onClick={exportReport}>
+                        <Download className="h-4 w-4" aria-hidden="true" /> Download JSON
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={shareReport}>
+                        <Share2 className="h-4 w-4" aria-hidden="true" /> Share summary
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
               </motion.div>
             )}
           </AnimatePresence>
@@ -228,3 +277,4 @@ export default function AnalyzePage() {
     </>
   );
 }
+

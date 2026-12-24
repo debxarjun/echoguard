@@ -14,6 +14,7 @@ export function ConversationTimeline({ segments }: { segments: TimelineSegment[]
     <div className="space-y-2">
       {segments.map((seg, i) => {
         const isCaller = seg.speaker === "Caller";
+        const matches = seg.matches ?? [];
         const isActive = active === i;
         return (
           <div key={i}>
@@ -41,7 +42,7 @@ export function ConversationTimeline({ segments }: { segments: TimelineSegment[]
                   <span className="text-xs font-medium text-muted">{seg.speaker}</span>
                   {seg.flagged && (
                     <span className="inline-flex items-center gap-1 text-[11px] text-high">
-                      <AlertOctagon className="h-3 w-3" /> flagged
+                      <AlertOctagon className="h-3 w-3" /> {matches.length || 1} signal{(matches.length || 1) === 1 ? "" : "s"}
                     </span>
                   )}
                 </div>
@@ -57,7 +58,14 @@ export function ConversationTimeline({ segments }: { segments: TimelineSegment[]
                       <Badge severity={seg.severity}>{seg.severity}</Badge>
                       <span className="text-xs text-muted">Why this was flagged</span>
                     </div>
-                    <p className="text-sm text-muted leading-relaxed">{seg.reason}</p>
+                    <div className="space-y-3">
+                      {matches.length ? matches.map((match) => (
+                        <div key={match.indicatorId}>
+                          <p className="text-xs font-medium text-foreground mb-1">{match.name}</p>
+                          <p className="text-sm text-muted leading-relaxed">{match.reason}</p>
+                        </div>
+                      )) : <p className="text-sm text-muted leading-relaxed">{seg.reason || "This line matched a prototype wording rule."}</p>}
+                    </div>
                   </Card>
                 </motion.div>
               )}
@@ -68,3 +76,4 @@ export function ConversationTimeline({ segments }: { segments: TimelineSegment[]
     </div>
   );
 }
+

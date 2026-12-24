@@ -1,185 +1,195 @@
 "use client";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
-  AreaChart, Area, XAxis, YAxis, CartesianGrid,
-  BarChart, Bar,
-  LineChart, Line,
-} from "recharts";
-import { MessagesSquare, ShieldAlert, ShieldQuestion, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BarChart3, Clock3, FileSearch, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { overviewStats, riskDistribution, riskTrend, topIndicators, activityData, recentConversations } from "@/lib/mockData";
+import { Button } from "@/components/ui/button";
+import { clearAnalysisHistory, readAnalysisHistory, type SavedAnalysis } from "@/lib/analysis-history";
 
-const statCards = [
-  { label: "Total Conversations", value: overviewStats.total.toLocaleString(), icon: MessagesSquare, accent: "text-cyan-300" },
-  { label: "High Risk", value: overviewStats.high.toLocaleString(), icon: ShieldAlert, accent: "text-high" },
-  { label: "Medium Risk", value: overviewStats.medium.toLocaleString(), icon: ShieldQuestion, accent: "text-medium" },
-  { label: "Low Risk", value: overviewStats.low.toLocaleString(), icon: ShieldCheck, accent: "text-low" },
-];
+const riskOrder = ["Critical", "High", "Medium", "Low"] as const;
+const riskColors: Record<(typeof riskOrder)[number], string> = {
+  Critical: "bg-critical",
+  High: "bg-high",
+  Medium: "bg-medium",
+  Low: "bg-low",
+};
 
-const tooltipStyle = { background: "var(--panel)", border: "1px solid var(--panel-border)", borderRadius: 12, fontSize: 12 };
+function formatDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unknown date";
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
 
 export default function DashboardPage() {
+  const [history, setHistory] = useState<SavedAnalysis[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setHistory(readAnalysisHistory());
+    setLoaded(true);
+  }, []);
+
+  const counts = useMemo(() => {
+    const byRisk = riskOrder.map((name) => ({
+      name,
+      value: history.filter((item) => item.result.riskLevel === name).length,
+    }));
+    const signalCounts = new Map<string, number>();
+    history.forEach((item) => item.result.indicators.forEach((indicator) => {
+      signalCounts.set(indicator.name, (signalCounts.get(indicator.name) ?? 0) + 1);
+    }));
+    const topSignals = [...signalCounts.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+    const average = history.length
+      ? Math.round(history.reduce((sum, item) => sum + item.result.riskScore, 0) / history.length)
+      : 0;
+    const flaggedLines = history.reduce((sum, item) => sum + item.result.timeline.filter((line) => line.flagged).length, 0);
+    return { byRisk, topSignals, average, flaggedLines };
+  }, [history]);
+
+  const clearHistory = () => {
+    if (!window.confirm("Clear all EchoGuard reviews saved in this browser?")) return;
+    clearAnalysisHistory();
+    setHistory([]);
+  };
+
   return (
     <div className="flex min-h-screen">
       <DashboardSidebar />
-      <main className="flex-1 grid-bg">
-        <div className="max-w-7xl mx-auto px-5 lg:px-8 py-10">
-          <div className="flex items-center justify-between mb-8">
+      <main className="flex-1 min-w-0 grid-bg">
+        <header className="lg:hidden sticky top-0 z-30 border-b border-panel-border bg-background/90 backdrop-blur-xl">
+          <div className="px-4 py-3 flex items-center justify-between gap-3">
+            <Link href="/" className="font-bold tracking-tight text-cyan-300">EchoGuard</Link>
+            <nav aria-label="Dashboard navigation" className="flex items-center gap-3 text-xs text-muted">
+              <Link href="/dashboard" className="hover:text-foreground">History</Link>
+              <Link href="/analyze" className="hover:text-foreground">Analyze</Link>
+            </nav>
+          </div>
+        </header>
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 py-9 sm:py-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Overview</h1>
-              <p className="text-sm text-muted mt-1">Demo dashboard — mock analytics for the EchoGuard prototype.</p>
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-cyan-300 mb-2">
+                <FileSearch className="h-3.5 w-3.5" aria-hidden="true" /> Browser-only history
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Your conversation reviews</h1>
+              <p className="text-sm text-muted mt-1">Only reviews you chose to save in this browser appear here. No shared demo totals.</p>
             </div>
-            <Link href="/analyze" className="hidden sm:inline-flex items-center gap-1.5 text-sm text-cyan-300 hover:text-cyan-200">
-              New analysis <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex gap-2">
+              {history.length > 0 && (
+                <Button variant="outline" size="sm" onClick={clearHistory}>
+                  <Trash2 className="h-4 w-4" aria-hidden="true" /> Clear history
+                </Button>
+              )}
+              <Link href="/analyze">
+                <Button size="sm">New review <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Button>
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            {statCards.map((s, i) => (
-              <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
-                <Card className="p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <s.icon className={`h-4.5 w-4.5 ${s.accent}`} />
-                  </div>
-                  <p className="text-2xl font-bold tabular-nums">{s.value}</p>
-                  <p className="text-xs text-muted mt-1">{s.label}</p>
-                </Card>
-              </motion.div>
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-7">
+            {[
+              { label: "Saved reviews", value: loaded ? history.length.toLocaleString() : "—", icon: FileSearch, tint: "text-cyan-300" },
+              { label: "High / critical bands", value: loaded ? history.filter((item) => item.result.riskLevel === "High" || item.result.riskLevel === "Critical").length.toLocaleString() : "—", icon: ShieldAlert, tint: "text-high" },
+              { label: "Average signal score", value: loaded && history.length ? counts.average + "/100" : "—", icon: ChartNoAxesColumnIncreasing, tint: "text-purple-300" },
+              { label: "Flagged transcript lines", value: loaded ? counts.flaggedLines.toLocaleString() : "—", icon: ShieldCheck, tint: "text-medium" },
+            ].map((stat) => (
+              <Card key={stat.label} className="p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <stat.icon className={"h-4.5 w-4.5 " + stat.tint} aria-hidden="true" />
+                  <span className="text-[10px] uppercase tracking-wider text-muted">Local</span>
+                </div>
+                <p className="text-2xl font-bold tabular-nums">{stat.value}</p>
+                <p className="text-xs text-muted mt-1">{stat.label}</p>
+              </Card>
             ))}
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-6 mb-6">
-            <Card className="p-6 lg:col-span-1">
-              <p className="font-medium mb-1">Risk distribution</p>
-              <p className="text-xs text-muted mb-4">Share of conversations by risk level</p>
-              <div className="h-[220px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={riskDistribution} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={3} animationDuration={900}>
-                      {riskDistribution.map((d, i) => <Cell key={i} fill={d.color} stroke="none" />)}
-                    </Pie>
-                    <Tooltip contentStyle={tooltipStyle} />
-                  </PieChart>
-                </ResponsiveContainer>
+          {!loaded ? (
+            <Card className="p-8 text-sm text-muted">Loading saved reviews…</Card>
+          ) : history.length === 0 ? (
+            <Card className="p-7 sm:p-10 text-center">
+              <div className="h-12 w-12 rounded-2xl bg-cyan-400/10 text-cyan-300 grid place-items-center mx-auto mb-4">
+                <Clock3 className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="flex justify-center gap-4 mt-2">
-                {riskDistribution.map((d) => (
-                  <div key={d.name} className="flex items-center gap-1.5 text-xs text-muted">
-                    <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
-                    {d.name}
+              <h2 className="text-lg font-semibold">Your local history is empty</h2>
+              <p className="text-sm text-muted mt-2 max-w-lg mx-auto">
+                Analyze a transcript to save a review on this device. Scripted examples are clearly labeled and do not count as real call data.
+              </p>
+              <Link href="/analyze" className="inline-flex mt-5">
+                <Button>Try a scripted case <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Button>
+              </Link>
+            </Card>
+          ) : (
+            <>
+              <div className="grid lg:grid-cols-2 gap-5 mb-7">
+                <Card className="p-5 sm:p-6">
+                  <h2 className="font-semibold">Signal-band distribution</h2>
+                  <p className="text-xs text-muted mt-1 mb-5">Across reviews saved in this browser</p>
+                  <div className="space-y-4">
+                    {counts.byRisk.map((item) => {
+                      const percent = history.length ? Math.round((item.value / history.length) * 100) : 0;
+                      return (
+                        <div key={item.name}>
+                          <div className="flex justify-between text-sm mb-1.5">
+                            <span className="text-muted">{item.name}</span>
+                            <span className="tabular-nums">{item.value} <span className="text-muted">({percent}%)</span></span>
+                          </div>
+                          <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                            <div className={"h-full rounded-full " + riskColors[item.name]} style={{ width: percent + "%" }} />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
-            </Card>
+                </Card>
 
-            <Card className="p-6 lg:col-span-2">
-              <p className="font-medium mb-1">Risk trends over time</p>
-              <p className="text-xs text-muted mb-4">Last 7 days, by risk category</p>
-              <div className="h-[220px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={riskTrend}>
-                    <defs>
-                      <linearGradient id="high" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#fb923c" stopOpacity={0.4} />
-                        <stop offset="100%" stopColor="#fb923c" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="medium" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#eab308" stopOpacity={0.35} />
-                        <stop offset="100%" stopColor="#eab308" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="low" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#22c55e" stopOpacity={0.3} />
-                        <stop offset="100%" stopColor="#22c55e" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid stroke="var(--panel-border)" vertical={false} />
-                    <XAxis dataKey="day" tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Area type="monotone" dataKey="high" stroke="#fb923c" fill="url(#high)" strokeWidth={2} animationDuration={900} />
-                    <Area type="monotone" dataKey="medium" stroke="#eab308" fill="url(#medium)" strokeWidth={2} animationDuration={900} />
-                    <Area type="monotone" dataKey="low" stroke="#22c55e" fill="url(#low)" strokeWidth={2} animationDuration={900} />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <Card className="p-5 sm:p-6" id="signals">
+                  <h2 className="font-semibold">Most common matched signals</h2>
+                  <p className="text-xs text-muted mt-1 mb-5">Counts are from your saved local reviews only</p>
+                  {counts.topSignals.length ? (
+                    <div className="space-y-3">
+                      {counts.topSignals.map((item) => (
+                        <div key={item.name} className="flex items-center justify-between gap-3 rounded-xl border border-panel-border bg-white/[0.02] px-3.5 py-3">
+                          <span className="text-sm">{item.name}</span>
+                          <Badge>{item.count} {item.count === 1 ? "review" : "reviews"}</Badge>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted rounded-xl border border-dashed border-panel-border p-5">No configured patterns have been matched yet.</p>
+                  )}
+                </Card>
               </div>
-            </Card>
-          </div>
 
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
-            <Card className="p-6">
-              <p className="font-medium mb-1">Most frequently detected indicators</p>
-              <p className="text-xs text-muted mb-4">Across all analyzed conversations</p>
-              <div className="h-[240px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={topIndicators} layout="vertical" margin={{ left: 10, right: 20 }}>
-                    <XAxis type="number" hide />
-                    <YAxis dataKey="name" type="category" width={150} tick={{ fill: "var(--muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
-                    <Bar dataKey="count" fill="#22d3ee" radius={[0, 8, 8, 0]} barSize={14} animationDuration={900} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            <Card className="p-6">
-              <p className="font-medium mb-1">Analysis activity</p>
-              <p className="text-xs text-muted mb-4">Conversations analyzed by hour (today)</p>
-              <div className="h-[240px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={activityData}>
-                    <CartesianGrid stroke="var(--panel-border)" vertical={false} />
-                    <XAxis dataKey="hour" tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Line type="monotone" dataKey="analyses" stroke="#a855f7" strokeWidth={2.5} dot={{ r: 3, fill: "#a855f7" }} animationDuration={900} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-          </div>
-
-          <Card className="p-0 overflow-hidden">
-            <div className="p-6 pb-2">
-              <p className="font-medium">Recent conversations</p>
-              <p className="text-xs text-muted mt-1">Latest analyzed conversations across your workspace</p>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-muted border-y border-panel-border">
-                    <th className="px-6 py-3 font-medium">Conversation ID</th>
-                    <th className="px-6 py-3 font-medium">Date</th>
-                    <th className="px-6 py-3 font-medium">Risk</th>
-                    <th className="px-6 py-3 font-medium">Score</th>
-                    <th className="px-6 py-3 font-medium">Top Indicator</th>
-                    <th className="px-6 py-3 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentConversations.map((c) => (
-                    <tr key={c.id} className="border-b border-panel-border last:border-0 hover:bg-white/[0.02]">
-                      <td className="px-6 py-3.5">
-                        <Link href={`/reports/${c.id}`} className="font-mono text-cyan-300 hover:underline">{c.id}</Link>
-                      </td>
-                      <td className="px-6 py-3.5 text-muted">{c.date}</td>
-                      <td className="px-6 py-3.5">
-                        <Badge severity={c.risk === "High" ? "High" : c.risk === "Medium" ? "Medium" : "Low"}>{c.risk}</Badge>
-                      </td>
-                      <td className="px-6 py-3.5 tabular-nums">{c.score}</td>
-                      <td className="px-6 py-3.5 text-muted">{c.topIndicator}</td>
-                      <td className="px-6 py-3.5 text-muted">{c.status}</td>
-                    </tr>
+              <Card className="overflow-hidden" id="recent">
+                <div className="p-5 sm:p-6 border-b border-panel-border">
+                  <h2 className="font-semibold">Recent reviews</h2>
+                  <p className="text-xs text-muted mt-1">Saved locally; clear browser data or use Clear history to remove them.</p>
+                </div>
+                <div className="divide-y divide-[var(--panel-border)]">
+                  {history.map((item) => (
+                    <Link key={item.id} href={"/reports/" + item.id} className="flex flex-wrap items-center gap-3 sm:gap-5 px-5 sm:px-6 py-4 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400">
+                      <div className="flex-1 min-w-[180px]">
+                        <p className="font-mono text-sm text-cyan-300">{item.id}</p>
+                        <p className="text-xs text-muted mt-1">{formatDate(item.createdAt)}</p>
+                      </div>
+                      <span className="text-xs text-muted">{item.result.indicators.length} signal{item.result.indicators.length === 1 ? "" : "s"}</span>
+                      <Badge severity={item.result.riskLevel}>{item.result.riskLevel} · {item.result.riskScore}</Badge>
+                      <ArrowUpRight className="h-4 w-4 text-muted ml-auto" aria-hidden="true" />
+                    </Link>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+                </div>
+              </Card>
+            </>
+          )}
         </div>
       </main>
     </div>
   );
 }
+

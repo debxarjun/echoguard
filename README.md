@@ -1,100 +1,73 @@
 # EchoGuard
 
-**Understand the conversation. Detect the risk.**
+**Understand the wording. Review the evidence.**
 
-EchoGuard is an AI-powered voice interaction security platform concept. It analyzes transcribed conversations and surfaces potential scam, fraud, and social-engineering patterns — built around **explainable AI**, so every alert comes with a plain-language reason rather than a bare "safe / unsafe" verdict.
+EchoGuard is a browser-only transcript review prototype for exploring how scam and social-engineering warning signals could be explained. Paste a transcript, load one of the scripted evaluation cases, and inspect the caller lines that match each rule.
 
-> ⚠️ **This is a hackathon prototype.** It runs on a simulated, rule-based mock analysis engine (`src/lib/mockEngine.ts`) instead of a real speech-to-text or ML backend. All statistics, conversations, and dashboard figures are demo/mock data. Nothing in this repo performs actual fraud detection, and results should never be treated as a guaranteed security signal.
+> **Prototype limits:** EchoGuard uses deterministic phrase rules, not a trained fraud model. It does not record or transcribe calls, verify caller identity, or determine whether a caller is legitimate. A low signal band is not proof that a conversation is safe. Do not use the result as the only basis for a financial or security decision.
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8) ![Framer Motion](https://img.shields.io/badge/Framer_Motion-black)
+![Next.js](https://img.shields.io/badge/Next.js-16-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8)
 
 ---
 
-## ✨ What's inside
+## What is in the prototype
 
-| Page | Description |
+| Page | What it does |
 |---|---|
-| `/` | Landing page — animated hero, demo trust metrics, "How It Works," feature grid, architecture diagram |
-| `/analyze` | Paste a transcript (or load a demo conversation) and watch a simulated AI pipeline run: waveform + progress animation → circular risk meter → expandable risk indicators → interactive flagged timeline → signal breakdown chart |
-| `/dashboard` | Sidebar app shell with stat cards, risk distribution / trend / indicator / activity charts (Recharts), and a recent-conversations table |
-| `/reports/[id]` | A shareable, printable-style risk report per conversation with recommended safety actions |
+| / | Introduces the transcript-first prototype and its actual limits |
+| /analyze | Reviews pasted text or one of four scripted control cases; shows rule matches and exact evidence lines |
+| /dashboard | Shows reviews saved in the current browser, with local signal counts and risk-band distribution |
+| /reports/[id] | Opens one locally saved report, with evidence, transcript, safety guidance, and JSON export |
 
-### Core features
+### Current signal rules
 
-- 🧠 **Explainable AI** — every flagged indicator ships with a plain-language explanation and a confidence score, not just a label
-- 🎙️ **Transcript analysis** — paste any `Caller: / User:` style transcript and get a structured, timestamped breakdown
-- 🚨 **Rule-based risk engine** — detects urgency/pressure language, credential requests (OTP/PIN/password), authority impersonation, suspicious verification flows, financial transaction pressure, and social-engineering behavioral patterns
-- 📊 **Interactive analytics** — animated circular risk meter, horizontal signal-strength bars, pie/area/bar/line charts, all built with Recharts
-- 🕒 **Conversation timeline** — click any flagged segment to see why it was flagged and how severe it is
-- 🌗 **Dark / light mode**, glassmorphism UI, and Framer Motion transitions throughout
-- 🔔 Toast notifications for key actions (analysis complete, export, share)
+- Urgency and pressure
+- Requests for authentication secrets
+- Claims of authority
+- Unsafe verification steps such as remote-access apps or unexpected links
+- Payment or transfer pressure
+- Secrecy and isolation tactics
 
----
+Rules only score lines labeled as coming from the caller. User lines remain visible as context. The scripted cases include high-risk examples and low-signal controls so the behavior can be compared repeatedly.
 
-## 🛠 Tech stack
+### Local data
 
-- **Framework:** Next.js 16 (App Router, Turbopack)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS v4
-- **Animation:** Framer Motion
-- **Charts:** Recharts
-- **Icons:** Lucide React
+Analysis runs in the browser and needs no API key. Only reviews you opt into saving use browser local storage on the current device and browser. They are not sent to a server or automatically available on another device. Download a JSON report to keep a portable copy.
 
-No backend, database, or external API keys are required — everything runs client-side against mock data.
+EchoGuard does not currently accept audio or run speech-to-text. The timeline positions are estimates based on transcript length, not timestamps from a recording.
 
 ---
 
-## 🚀 Getting started
+## Stack
 
-```bash
-git clone https://github.com/<your-username>/echoguard.git
+- Next.js App Router and TypeScript
+- Tailwind CSS
+- Framer Motion
+- Recharts
+- Lucide React
+
+## Run locally
+
+~~~
+git clone https://github.com/debxarjun/echoguard.git
 cd echoguard
 npm install
 npm run dev
-```
+~~~
 
-Open [http://localhost:3000](http://localhost:3000).
+Open localhost:3000.
 
-### Other scripts
+Available scripts:
 
-```bash
-npm run build   # production build
-npm run start   # run the production build locally
-npm run lint    # lint the project
-```
-
----
-
-## 📁 Project structure
-<img width="607" height="461" alt="image" src="https://github.com/user-attachments/assets/0aa70c31-c8c7-40e5-bf8a-e1f08f137f4c" />
+~~~
+npm run build
+npm run start
+npm run lint
+~~~
 
 ---
 
-## 🧪 How the mock analysis engine works
+## Responsible-use note
 
-`analyzeTranscript()` in `src/lib/mockEngine.ts`:
+The rule engine is intentionally simple and visible so the prototype can be inspected and evaluated. It can miss threats, overreact to benign phrases, and cannot verify a caller. Treat each match as a prompt to check the request independently through an official contact method.
 
-1. Parses a raw transcript into speaker-labeled, timestamped segments.
-2. Runs each segment against a set of weighted pattern rules (urgency, credential requests, authority claims, suspicious verification steps, financial pressure, unusual behavioral patterns).
-3. Aggregates matched rules into an overall risk score (0–100) and risk level (Low / Medium / High / Critical).
-4. Produces per-indicator explanations, a signal-strength breakdown for the chart, and a natural-language summary.
-
-This is intentionally transparent and deterministic so the demo is reproducible — it is **not** a trained ML model, and it does not send data anywhere.
-
----
-
-## ⚠️ Disclaimer
-
-EchoGuard is a hackathon/demo project built to explore what an *explainable* conversational risk-analysis product could look like. It:
-
-- does **not** perform real speech-to-text or machine-learning-based fraud detection,
-- uses **mock/demo data** for all dashboard statistics and sample reports,
-- should **not** be relied upon for actual fraud or scam detection in production or real-world scenarios.
-
-If you're building on top of this, plug in a real transcription + ML pipeline behind the same `AnalysisResult` interface used in `src/lib/mockEngine.ts`.
-
----
-
-## 📄 License
-
-This project is provided as-is for demonstration purposes. Add a license of your choice (MIT is a common default for hackathon projects) if you plan to open-source it.

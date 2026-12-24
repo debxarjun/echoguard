@@ -1,8 +1,8 @@
 "use client";
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Download, Share2, ArrowLeft, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Download, Share2, ShieldAlert } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Card } from "@/components/ui/card";
@@ -13,128 +13,155 @@ import { IndicatorList } from "@/components/analyzer/indicator-list";
 import { ConversationTimeline } from "@/components/analyzer/conversation-timeline";
 import { ExplanationPanel } from "@/components/analyzer/explanation-panel";
 import { useToast } from "@/components/toast-provider";
-import { analyzeTranscript, DEMO_TRANSCRIPT } from "@/lib/mockEngine";
-import { recentConversations } from "@/lib/mockData";
+import { getSavedAnalysis, type SavedAnalysis } from "@/lib/analysis-history";
 
 const recommendedActions = [
-  "Do not share OTPs or passwords with anyone, including people claiming to be bank staff.",
-  "Independently verify the identity of the caller before taking any action.",
-  "Contact the organization through its official, published communication channel.",
-  "Avoid making financial decisions or transfers under pressure or urgency.",
+  "Do not share one-time codes, PINs, CVVs, or passwords with a caller.",
+  "End the call if you feel pressured, then verify through a contact method you already trust.",
+  "Do not install remote-access apps or open unexpected links at a caller’s request.",
+  "If money or account access may be at risk, contact the institution using its official number.",
 ];
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Unknown date"
+    : new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeStyle: "short" }).format(date);
+}
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { toast } = useToast();
-  const result = analyzeTranscript(DEMO_TRANSCRIPT);
-  const meta = recentConversations.find((c) => c.id === id);
-  const displayScore = meta?.score ?? result.riskScore;
-  const displayRisk = (meta?.risk ?? result.riskLevel) as "High" | "Medium" | "Low" | "Critical";
+  const [record, setRecord] = useState<SavedAnalysis | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setRecord(getSavedAnalysis(id));
+    setLoaded(true);
+  }, [id]);
+
+  const exportReport = () => {
+    if (!record) return;
+    const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = record.id + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Report JSON downloaded.", "success");
+  };
+
+  const shareReport = async () => {
+    if (!record) return;
+    const summary = [
+      "EchoGuard transcript review",
+      "Risk band: " + record.result.riskLevel + " (" + record.result.riskScore + "/100)",
+      record.result.summary,
+      "Signals: " + (record.result.indicators.map((item) => item.name).join(", ") || "None matched"),
+      "This local prototype is not a fraud verdict.",
+    ].join("\n");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "EchoGuard transcript review", text: summary });
+        toast("Share sheet opened.", "success");
+      } else {
+        await navigator.clipboard.writeText(summary);
+        toast("Review summary copied.", "success");
+      }
+    } catch {
+      toast("Sharing was cancelled or unavailable.", "info");
+    }
+  };
 
   return (
     <>
       <Navbar />
       <main className="flex-1 grid-bg">
-        <div className="mx-auto max-w-5xl px-5 lg:px-8 py-12">
+        <div className="mx-auto max-w-5xl px-5 lg:px-8 py-10 sm:py-12">
           <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground mb-6">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to dashboard
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to local history
           </Link>
 
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-              <div>
-                <p className="text-xs text-muted mb-1">AI Risk Report</p>
-                <h1 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight">{id}</h1>
-                <p className="text-sm text-muted mt-1">Analyzed on {meta?.date ?? "Sep 25"} · Demo report</p>
-              </div>
-              <div className="flex gap-3">
-                <Button variant="outline" size="sm" onClick={() => toast("Report export simulated for this prototype.", "info")}>
-                  <Download className="h-4 w-4" /> Export Report
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => toast("Share link copied (simulated).", "info")}>
-                  <Share2 className="h-4 w-4" /> Share Report
-                </Button>
-              </div>
-            </div>
-
-            {/* Overview */}
-            <Card className="p-6 sm:p-8 mb-8">
-              <p className="text-sm font-medium text-muted mb-4">Conversation overview</p>
-              <div className="grid sm:grid-cols-3 gap-4 text-sm">
-                <div>
-                  <p className="text-muted text-xs mb-1">Conversation ID</p>
-                  <p className="font-mono">{id}</p>
-                </div>
-                <div>
-                  <p className="text-muted text-xs mb-1">Channel</p>
-                  <p>Voice call (transcribed)</p>
-                </div>
-                <div>
-                  <p className="text-muted text-xs mb-1">Duration</p>
-                  <p>~2 min 10 sec</p>
-                </div>
-              </div>
+          {!loaded ? (
+            <Card className="p-8 text-sm text-muted">Loading this browser’s saved report…</Card>
+          ) : !record ? (
+            <Card className="p-7 sm:p-10 max-w-2xl">
+              <h1 className="text-2xl font-bold">This report is not saved in this browser</h1>
+              <p className="text-sm text-muted mt-3 leading-relaxed">
+                EchoGuard stores opted-in reviews locally on the device and browser that created them. Open that device’s local history or run another transcript review here.
+              </p>
+              <Link href="/analyze" className="inline-flex mt-6">
+                <Button>Analyze a transcript</Button>
+              </Link>
             </Card>
-
-            {/* Risk summary */}
-            <Card className="glow-border p-6 sm:p-10 mb-8">
-              <div className="flex flex-col sm:flex-row items-center gap-8 justify-between">
-                <div className="text-center sm:text-left">
-                  <p className="text-xs text-muted mb-2">Risk Summary</p>
-                  <h2
-                    className={`text-3xl sm:text-4xl font-bold tracking-tight ${
-                      displayRisk === "High" || displayRisk === "Critical" ? "text-high" : displayRisk === "Medium" ? "text-medium" : "text-low"
-                    }`}
-                  >
-                    {displayRisk.toUpperCase()} RISK
-                  </h2>
-                  <p className="text-sm text-muted mt-3 max-w-sm">{result.summary}</p>
+          ) : (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.18em] text-cyan-300 mb-2">Local transcript report</p>
+                  <h1 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight">{record.id}</h1>
+                  <p className="text-sm text-muted mt-1">Saved {formatDate(record.createdAt)} · stored in this browser</p>
                 </div>
-                <RiskMeter score={displayScore} level={displayRisk} />
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" onClick={exportReport}>
+                    <Download className="h-4 w-4" aria-hidden="true" /> Download JSON
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={shareReport}>
+                    <Share2 className="h-4 w-4" aria-hidden="true" /> Share summary
+                  </Button>
+                </div>
               </div>
-              <div className="mt-8 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
-                <ShieldAlert className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
-                <p className="text-xs text-muted leading-relaxed">
-                  Demo analysis — results are informational and should not be treated as definitive fraud detection.
-                </p>
-              </div>
-            </Card>
 
-            {/* Indicators */}
-            <div className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">Detected indicators</h3>
-              <IndicatorList indicators={result.indicators} />
-            </div>
-
-            {/* Timeline */}
-            <div className="mb-8">
-              <h3 className="text-xl font-semibold mb-4">Conversation timeline</h3>
-              <Card className="p-4 sm:p-6">
-                <ConversationTimeline segments={result.timeline} />
+              <Card className="glow-border p-6 sm:p-9">
+                <div className="flex flex-col sm:flex-row items-center gap-7 justify-between">
+                  <div className="text-center sm:text-left">
+                    <p className="text-xs text-muted mb-2">Signal band · not a caller verdict</p>
+                    <Badge severity={record.result.riskLevel}>{record.result.riskLevel} · {record.result.riskScore}/100</Badge>
+                    <p className="text-sm text-muted mt-4 max-w-xl leading-relaxed">{record.result.summary}</p>
+                  </div>
+                  <RiskMeter score={record.result.riskScore} level={record.result.riskLevel} />
+                </div>
+                <div className="mt-7 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
+                  <ShieldAlert className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-xs text-muted leading-relaxed">
+                    Rule-based prototype results can miss context and can flag benign wording. Independently verify suspicious requests.
+                  </p>
+                </div>
               </Card>
-            </div>
 
-            {/* Explanation */}
-            <div className="mb-8">
-              <ExplanationPanel summary={result.summary} breakdown={result.signalBreakdown} />
-            </div>
+              <section>
+                <h2 className="text-xl font-semibold mb-4">Matched signal evidence</h2>
+                <IndicatorList indicators={record.result.indicators} />
+              </section>
 
-            {/* Recommended actions */}
-            <Card className="p-6 sm:p-8">
-              <h3 className="text-xl font-semibold mb-4">Recommended actions</h3>
-              <ul className="space-y-3">
-                {recommendedActions.map((a) => (
-                  <li key={a} className="flex items-start gap-3 text-sm text-muted">
-                    <CheckCircle2 className="h-4 w-4 text-low shrink-0 mt-0.5" />
-                    {a}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </motion.div>
+              <section>
+                <h2 className="text-xl font-semibold mb-2">Transcript review</h2>
+                <p className="text-xs text-muted mb-3">Speaker labels are parsed from supplied text. Timeline positions are estimates, not audio timestamps.</p>
+                <Card className="p-3 sm:p-5"><ConversationTimeline segments={record.result.timeline} /></Card>
+              </section>
+
+              <ExplanationPanel summary={record.result.summary} breakdown={record.result.signalBreakdown} />
+
+              <Card className="p-5 sm:p-7">
+                <h2 className="text-lg font-semibold mb-4">If a caller pressures you</h2>
+                <ul className="space-y-3">
+                  {recommendedActions.map((action) => (
+                    <li key={action} className="flex items-start gap-3 text-sm text-muted">
+                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-cyan-300 shrink-0" />
+                      {action}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </motion.div>
+          )}
         </div>
       </main>
       <Footer />
     </>
   );
 }
+

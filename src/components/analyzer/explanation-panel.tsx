@@ -19,12 +19,12 @@ export function ExplanationPanel({
           <BrainCircuit className="h-5 w-5 text-cyan-300" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold">Why was this conversation flagged?</h3>
+          <h3 className="text-lg font-semibold">How the rules read this transcript</h3>
           <p className="text-sm text-muted mt-2 leading-relaxed">{summary}</p>
         </div>
       </div>
 
-      <p className="text-sm font-medium text-muted mb-3">Key contributing signals</p>
+      <p className="text-sm font-medium text-muted mb-3">Rule families checked</p>
       <div className="h-[260px] -ml-2">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={breakdown} layout="vertical" margin={{ left: 10, right: 30, top: 5, bottom: 5 }}>
@@ -40,7 +40,7 @@ export function ExplanationPanel({
             <Tooltip
               cursor={{ fill: "rgba(255,255,255,0.04)" }}
               contentStyle={{ background: "var(--panel)", border: "1px solid var(--panel-border)", borderRadius: 12, fontSize: 12 }}
-              formatter={(v) => [`${v}%`, "Signal strength"]}
+              formatter={(value) => [Number(value) === 100 ? "Matched" : "No match", "Rule result"]}
             />
             <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={16} animationDuration={900}>
               {breakdown.map((_, i) => (
@@ -53,3 +53,4 @@ export function ExplanationPanel({
     </Card>
   );
 }
+
