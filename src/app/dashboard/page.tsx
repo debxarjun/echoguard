@@ -95,7 +95,7 @@ export default function DashboardPage() {
             {[
               { label: "Saved reviews", value: loaded ? history.length.toLocaleString() : "—", icon: FileSearch, tint: "text-cyan-300" },
               { label: "High / critical bands", value: loaded ? history.filter((item) => item.result.riskLevel === "High" || item.result.riskLevel === "Critical").length.toLocaleString() : "—", icon: ShieldAlert, tint: "text-high" },
-              { label: "Average signal score", value: loaded && history.length ? counts.average + "/100" : "—", icon: ChartNoAxesColumnIncreasing, tint: "text-purple-300" },
+              { label: "Average signal score", value: loaded && history.length ? counts.average + "/100" : "—", icon: BarChart3, tint: "text-purple-300" },
               { label: "Flagged transcript lines", value: loaded ? counts.flaggedLines.toLocaleString() : "—", icon: ShieldCheck, tint: "text-medium" },
             ].map((stat) => (
               <Card key={stat.label} className="p-5">
