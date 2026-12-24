@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { Logo } from "./logo";
@@ -18,6 +19,19 @@ const links = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
+  const pathname = usePathname();
+  const router = useRouter();
+  const isAnalyzer = pathname === "/analyze";
+
+  const launchAnalyzer = () => {
+    if (isAnalyzer) {
+      window.dispatchEvent(new Event("echoguard:new-review"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      router.push("/analyze");
+    }
+    setOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full">
@@ -43,9 +57,7 @@ export function Navbar() {
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <Link href="/analyze">
-              <Button size="sm">Launch Analyzer</Button>
-            </Link>
+            <Button size="sm" onClick={launchAnalyzer}>{isAnalyzer ? "New review" : "Launch Analyzer"}</Button>
           </div>
 
           <button className="lg:hidden" onClick={() => setOpen((o) => !o)}>
@@ -77,9 +89,9 @@ export function Navbar() {
                 <button onClick={toggle} className="h-9 w-9 rounded-full glass flex items-center justify-center">
                   {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </button>
-                <Link href="/analyze" className="flex-1">
-                  <Button size="sm" className="w-full">Launch Analyzer</Button>
-                </Link>
+                <Button size="sm" className="w-full flex-1" onClick={launchAnalyzer}>
+                  {isAnalyzer ? "New review" : "Launch Analyzer"}
+                </Button>
               </div>
             </div>
           </motion.div>

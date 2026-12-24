@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ArrowRight, BookOpen, Download, RotateCcw, Share2, ShieldCheck, Sparkles } from "lucide-react";
@@ -23,6 +23,17 @@ export default function AnalyzePage() {
   const [selectedScenario, setSelectedScenario] = useState<string | null>("otp-impersonation");
   const [saveLocally, setSaveLocally] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const startNewReview = () => {
+      setTranscript(DEMO_TRANSCRIPT);
+      setSelectedScenario("otp-impersonation");
+      setResult(null);
+      setSavedId(null);
+    };
+    window.addEventListener("echoguard:new-review", startNewReview);
+    return () => window.removeEventListener("echoguard:new-review", startNewReview);
+  }, []);
 
   const loadScenario = (id: string) => {
     const scenario = TEST_SCENARIOS.find((item) => item.id === id);
